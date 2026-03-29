@@ -4,7 +4,9 @@ const PostService = {
   async getPosts(query) {
     // Xử lý và validate các params
     const page = Math.max(parseInt(query.page) || 1, 1); // tối thiểu page 1
-    const limit = Math.min(parseInt(query.limit) || 20, 500); // tối đa 500
+    let parsedLimit = parseInt(query.limit, 10);
+    if (Number.isNaN(parsedLimit) || parsedLimit < 1) parsedLimit = 20;
+    const limit = Math.min(parsedLimit, 500); // tối đa 500
     const offset = (page - 1) * limit;
     const filters = {};
 
@@ -17,8 +19,8 @@ const PostService = {
     ]);
 
     // Tính pagination
-    const from = total === 0 ? 0 : offset + 1;
-    const to = Math.min(offset + limit, total);
+    const from = total === 0 ? null : offset + 1;
+    const to = total === 0 ? null : Math.min(offset + limit, total);
 
     return {
       data: posts,

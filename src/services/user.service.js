@@ -1,9 +1,10 @@
 const User = require("../models/user.model");
 
 const UserService = {
-  async search(q) {
+  async search(q, currentUserId) {
     if (!q || q.trim() === "") return [];
-    return User.search(q.trim());
+    const users = await User.search(q.trim());
+    return users.filter((user) => user.id !== currentUserId);
   },
 };
 

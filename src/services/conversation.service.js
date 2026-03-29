@@ -1,5 +1,6 @@
 const Conversation = require("../models/conversation.model");
 const Message = require("../models/message.model");
+const User = require("../models/user.model");
 
 const ConversationService = {
   async create({ name, type, participant_ids = [], created_by }) {
@@ -33,6 +34,16 @@ const ConversationService = {
     );
     if (!isMember)
       throw { status: 403, message: "Bạn không có quyền thêm thành viên" };
+
+    const userExists = await User.findById(userId);
+    if (!userExists) throw { status: 404, message: "Người dùng không tồn tại" };
+
+    const alreadyParticipant = await Conversation.isParticipant(
+      conversationId,
+      userId,
+    );
+    if (alreadyParticipant)
+      throw { status: 409, message: "Người dùng đã tham gia conversation" };
 
     await Conversation.addParticipant(conversationId, userId);
   },

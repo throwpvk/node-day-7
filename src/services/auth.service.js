@@ -5,11 +5,20 @@ const RefreshToken = require("../models/refreshToken.model");
 const RevokedToken = require("../models/revokedToken.model");
 
 const SALT_ROUNDS = 10;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const AuthService = {
   async register({ name, email, password }) {
+    if (!EMAIL_REGEX.test(email || "")) {
+      throw { status: 400, message: "Email không hợp lệ" };
+    }
+
+    if (!password || password.length < 6) {
+      throw { status: 400, message: "Password phải có ít nhất 6 ký tự" };
+    }
+
     const existing = await User.findByEmail(email);
-    if (existing) throw { status: 409, message: "Email đã được sử dụng" };
+    if (existing) throw { status: 400, message: "Email đã được sử dụng" };
 
     const hashed = await bcrypt.hash(password, SALT_ROUNDS);
     const user = await User.create({ name, email, password: hashed });

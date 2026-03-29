@@ -25,7 +25,7 @@ const TaskController = {
   // POST /task
   async create(req, res, next) {
     try {
-      const task = await Task.create(req.body);
+      const task = await Task.create({ ...req.body, user_id: req.user.id });
       res.success(task, 201);
     } catch (err) {
       next(err);
@@ -35,7 +35,11 @@ const TaskController = {
   // PUT /task/:id
   async update(req, res, next) {
     try {
-      const affectedRows = await Task.update(req.params.id, req.body);
+      const affectedRows = await Task.update(
+        req.params.id,
+        req.body,
+        req.user.id,
+      );
       if (affectedRows === 0) return res.error(404, "Task not found");
       const task = await Task.findOne(req.params.id);
       res.success(task);
@@ -47,7 +51,7 @@ const TaskController = {
   // DELETE /task/:id
   async delete(req, res, next) {
     try {
-      const affectedRows = await Task.delete(req.params.id);
+      const affectedRows = await Task.destroy(req.params.id, req.user.id);
       if (affectedRows === 0) return res.error(404, "Task not found");
       res.success({ message: "Task deleted successfully" });
     } catch (err) {
